@@ -4,6 +4,7 @@ import { errorHandler } from "./middlewares/error.middleware";
 import { notFoundHandler } from "./middlewares/not-found.middleware";
 import { courseRouter } from "./routes/course.routes";
 import { enrollmentRouter } from "./routes/enrollment.routes";
+import { reportRouter } from "./routes/report.routes";
 import { studentRouter } from "./routes/student.routes";
 import type { ExpressHandler } from "./types/http.types";
 
@@ -20,6 +21,7 @@ app.get("/health", healthHandler);
 app.use("/students", studentRouter);
 app.use("/courses", courseRouter);
 app.use("/enrollments", enrollmentRouter);
+app.use("/reports", reportRouter);
 
 // Must be registered after all routes
 app.use(notFoundHandler);
