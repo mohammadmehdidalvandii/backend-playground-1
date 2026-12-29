@@ -1,41 +1,46 @@
-import { createAppError } from "../errors/app-error";
-import { createStudentSchema } from "../schemas/student.schema";
 import { studentService } from "../services/student.service";
+import type {
+  CreateStudentInput,
+  ListStudentsQuery,
+  UpdateStudentInput,
+} from "../schemas/student.schema";
 import type { ExpressHandler } from "../types/http.types";
 
 const listStudents: ExpressHandler = (_req, res) => {
-  const students = studentService.getAllStudents();
+  const query = res.locals.query as ListStudentsQuery;
+  const students = studentService.getAllStudents(query);
   res.status(200).json({ data: students });
 };
 
 const getStudentById: ExpressHandler = (req, res) => {
   const studentId = Number(req.params.studentId);
-
-  if (!Number.isInteger(studentId) || studentId <= 0) {
-    throw createAppError("studentId must be a positive integer", 400);
-  }
-
   const student = studentService.getStudentById(studentId);
   res.status(200).json({ data: student });
 };
 
 const createStudent: ExpressHandler = (req, res) => {
-  const parsed = createStudentSchema.safeParse(req.body);
-
-  if (!parsed.success) {
-    throw createAppError(
-      "Validation failed",
-      422,
-      parsed.error.flatten().fieldErrors
-    );
-  }
-
-  const student = studentService.createStudent(parsed.data);
+  const input = req.body as CreateStudentInput;
+  const student = studentService.createStudent(input);
   res.status(201).json({ data: student });
+};
+
+const updateStudent: ExpressHandler = (req, res) => {
+  const studentId = Number(req.params.studentId);
+  const input = req.body as UpdateStudentInput;
+  const student = studentService.updateStudent(studentId, input);
+  res.status(200).json({ data: student });
+};
+
+const deleteStudent: ExpressHandler = (req, res) => {
+  const studentId = Number(req.params.studentId);
+  studentService.deleteStudent(studentId);
+  res.status(204).send();
 };
 
 export const studentController = {
   listStudents,
   getStudentById,
   createStudent,
+  updateStudent,
+  deleteStudent,
 };
