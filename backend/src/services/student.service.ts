@@ -1,3 +1,4 @@
+import { createAppError } from "../errors/app-error";
 import { studentRepository } from "../repositories/student.repository";
 import type { CreateStudentInput } from "../schemas/student.schema";
 import type { Student } from "../types/student.types";
@@ -7,8 +8,12 @@ export const studentService = {
     return studentRepository.findAll();
   },
 
-  getStudentById(id: number): Student | null {
-    return studentRepository.findById(id) ?? null;
+  getStudentById(id: number): Student {
+    const student = studentRepository.findById(id);
+    if (!student) {
+      throw createAppError("Student not found", 404);
+    }
+    return student;
   },
 
   createStudent(input: CreateStudentInput): Student {

@@ -1,3 +1,4 @@
+import { createAppError } from "../errors/app-error";
 import { createStudentSchema } from "../schemas/student.schema";
 import { studentService } from "../services/student.service";
 import type { ExpressHandler } from "../types/http.types";
@@ -11,16 +12,10 @@ const getStudentById: ExpressHandler = (req, res) => {
   const studentId = Number(req.params.studentId);
 
   if (!Number.isInteger(studentId) || studentId <= 0) {
-    res.status(400).json({ error: "studentId must be a positive integer" });
-    return;
+    throw createAppError("studentId must be a positive integer", 400);
   }
 
   const student = studentService.getStudentById(studentId);
-  if (!student) {
-    res.status(404).json({ error: "Student not found" });
-    return;
-  }
-
   res.status(200).json({ data: student });
 };
 
@@ -28,11 +23,11 @@ const createStudent: ExpressHandler = (req, res) => {
   const parsed = createStudentSchema.safeParse(req.body);
 
   if (!parsed.success) {
-    res.status(422).json({
-      error: "Validation failed",
-      details: parsed.error.flatten().fieldErrors,
-    });
-    return;
+    throw createAppError(
+      "Validation failed",
+      422,
+      parsed.error.flatten().fieldErrors
+    );
   }
 
   const student = studentService.createStudent(parsed.data);
