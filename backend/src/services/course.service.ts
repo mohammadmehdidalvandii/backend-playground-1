@@ -4,19 +4,19 @@ import type { CreateCourseInput } from "../schemas/course.schema";
 import type { Course } from "../types/course.types";
 
 export const courseService = {
-  getAllCourses(): Course[] {
+  async getAllCourses(): Promise<Course[]> {
     return courseRepository.findAll();
   },
 
-  getCourseById(id: number): Course {
-    const course = courseRepository.findById(id);
+  async getCourseById(id: number): Promise<Course> {
+    const course = await courseRepository.findById(id);
     if (!course) {
       throw createAppError("Course not found", 404);
     }
     return course;
   },
 
-  createCourse(input: CreateCourseInput): Course {
+  async createCourse(input: CreateCourseInput): Promise<Course> {
     return courseRepository.create(input);
   },
 };

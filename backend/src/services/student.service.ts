@@ -7,32 +7,35 @@ import type {
 import type { Student, StudentQueryFilter } from "../types/student.types";
 
 export const studentService = {
-  getAllStudents(filter?: StudentQueryFilter): Student[] {
+  async getAllStudents(filter?: StudentQueryFilter): Promise<Student[]> {
     return studentRepository.findAll(filter);
   },
 
-  getStudentById(id: number): Student {
-    const student = studentRepository.findById(id);
+  async getStudentById(id: number): Promise<Student> {
+    const student = await studentRepository.findById(id);
     if (!student) {
       throw createAppError("Student not found", 404);
     }
     return student;
   },
 
-  createStudent(input: CreateStudentInput): Student {
+  async createStudent(input: CreateStudentInput): Promise<Student> {
     return studentRepository.create(input);
   },
 
-  updateStudent(id: number, input: UpdateStudentInput): Student {
-    const updated = studentRepository.update(id, input);
+  async updateStudent(
+    id: number,
+    input: UpdateStudentInput
+  ): Promise<Student> {
+    const updated = await studentRepository.update(id, input);
     if (!updated) {
       throw createAppError("Student not found", 404);
     }
     return updated;
   },
 
-  deleteStudent(id: number): void {
-    const deleted = studentRepository.delete(id);
+  async deleteStudent(id: number): Promise<void> {
+    const deleted = await studentRepository.delete(id);
     if (!deleted) {
       throw createAppError("Student not found", 404);
     }

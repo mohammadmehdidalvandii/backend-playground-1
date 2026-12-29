@@ -1,31 +1,28 @@
+import { AppDataSource } from "../db/data-source";
+import { EnrollmentEntity } from "../entities/enrollment.entity";
 import type { CreateEnrollmentInput } from "../schemas/enrollment.schema";
 import type { Enrollment } from "../types/enrollment.types";
 
-const enrollments: Enrollment[] = [];
-let nextId = 1;
+const getRepo = () => AppDataSource.getRepository(EnrollmentEntity);
 
 export const enrollmentRepository = {
-  findAll(): Enrollment[] {
-    return enrollments;
+  async findAll(): Promise<Enrollment[]> {
+    return getRepo().find({ order: { id: "ASC" } });
   },
 
-  findByStudentAndCourse(
+  async findByStudentAndCourse(
     studentId: number,
     courseId: number
-  ): Enrollment | undefined {
-    return enrollments.find(
-      (item) => item.studentId === studentId && item.courseId === courseId
-    );
+  ): Promise<Enrollment | null> {
+    return getRepo().findOneBy({ studentId, courseId });
   },
 
-  create(input: CreateEnrollmentInput): Enrollment {
-    const newEnrollment: Enrollment = {
-      id: nextId++,
+  async create(input: CreateEnrollmentInput): Promise<Enrollment> {
+    const repo = getRepo();
+    const enrollment = repo.create({
       studentId: input.studentId,
       courseId: input.courseId,
-    };
-
-    enrollments.push(newEnrollment);
-    return newEnrollment;
+    });
+    return repo.save(enrollment);
   },
 };

@@ -1,58 +1,56 @@
+import { ILike } from "typeorm";
+import { AppDataSource } from "../db/data-source";
+import { StudentEntity } from "../entities/student.entity";
 import type {
   CreateStudentInput,
   UpdateStudentInput,
 } from "../schemas/student.schema";
 import type { Student, StudentQueryFilter } from "../types/student.types";
 
-const students: Student[] = [];
-let nextId = 1;
+const getRepo = () => AppDataSource.getRepository(StudentEntity);
 
 export const studentRepository = {
-  findAll(filter?: StudentQueryFilter): Student[] {
+  async findAll(filter?: StudentQueryFilter): Promise<Student[]> {
+    const repo = getRepo();
     if (!filter?.name) {
-      return students;
+      return repo.find({ order: { id: "ASC" } });
     }
 
-    const search = filter.name.toLowerCase();
-    return students.filter((student) =>
-      student.name.toLowerCase().includes(search)
-    );
+    return repo.find({
+      where: { name: ILike(`%${filter.name}%`) },
+      order: { id: "ASC" },
+    });
   },
 
-  findById(id: number): Student | undefined {
-    return students.find((student) => student.id === id);
+  async findById(id: number): Promise<Student | null> {
+    return getRepo().findOneBy({ id });
   },
 
-  create(input: CreateStudentInput): Student {
-    const newStudent: Student = {
-      id: nextId++,
-      name: input.name,
-    };
-
-    students.push(newStudent);
-    return newStudent;
+  async create(input: CreateStudentInput): Promise<Student> {
+    const repo = getRepo();
+    const student = repo.create({ name: input.name });
+    return repo.save(student);
   },
 
-  update(id: number, input: UpdateStudentInput): Student | undefined {
-    const student = students.find((item) => item.id === id);
+  async update(
+    id: number,
+    input: UpdateStudentInput
+  ): Promise<Student | null> {
+    const repo = getRepo();
+    const student = await repo.findOneBy({ id });
     if (!student) {
-      return undefined;
+      return null;
     }
 
     if (input.name !== undefined) {
       student.name = input.name;
     }
 
-    return student;
+    return repo.save(student);
   },
 
-  delete(id: number): boolean {
-    const index = students.findIndex((item) => item.id === id);
-    if (index === -1) {
-      return false;
-    }
-
-    students.splice(index, 1);
-    return true;
+  async delete(id: number): Promise<boolean> {
+    const result = await getRepo().delete({ id });
+    return (result.affected ?? 0) > 0;
   },
 };

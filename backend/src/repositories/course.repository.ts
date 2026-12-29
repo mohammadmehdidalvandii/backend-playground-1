@@ -1,25 +1,22 @@
+import { AppDataSource } from "../db/data-source";
+import { CourseEntity } from "../entities/course.entity";
 import type { CreateCourseInput } from "../schemas/course.schema";
 import type { Course } from "../types/course.types";
 
-const courses: Course[] = [];
-let nextId = 1;
+const getRepo = () => AppDataSource.getRepository(CourseEntity);
 
 export const courseRepository = {
-  findAll(): Course[] {
-    return courses;
+  async findAll(): Promise<Course[]> {
+    return getRepo().find({ order: { id: "ASC" } });
   },
 
-  findById(id: number): Course | undefined {
-    return courses.find((course) => course.id === id);
+  async findById(id: number): Promise<Course | null> {
+    return getRepo().findOneBy({ id });
   },
 
-  create(input: CreateCourseInput): Course {
-    const newCourse: Course = {
-      id: nextId++,
-      title: input.title,
-    };
-
-    courses.push(newCourse);
-    return newCourse;
+  async create(input: CreateCourseInput): Promise<Course> {
+    const repo = getRepo();
+    const course = repo.create({ title: input.title });
+    return repo.save(course);
   },
 };
