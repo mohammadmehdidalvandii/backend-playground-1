@@ -2,6 +2,8 @@ import express from "express";
 import morgan from "morgan";
 import { errorHandler } from "./middlewares/error.middleware";
 import { notFoundHandler } from "./middlewares/not-found.middleware";
+import { courseRouter } from "./routes/course.routes";
+import { enrollmentRouter } from "./routes/enrollment.routes";
 import { studentRouter } from "./routes/student.routes";
 import type { ExpressHandler } from "./types/http.types";
 
@@ -16,6 +18,8 @@ const healthHandler: ExpressHandler = (_req, res) => {
 
 app.get("/health", healthHandler);
 app.use("/students", studentRouter);
+app.use("/courses", courseRouter);
+app.use("/enrollments", enrollmentRouter);
 
 // Must be registered after all routes
 app.use(notFoundHandler);
