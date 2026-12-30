@@ -1,4 +1,5 @@
 import jwt, { type JwtPayload } from "jsonwebtoken";
+import { env } from "../config/env";
 import { createAppError } from "../errors/app-error";
 import type { ExpressHandler } from "../types/http.types";
 import type { AuthUserPayload } from "../types/user.types";
@@ -31,13 +32,8 @@ export const requireAuth: ExpressHandler = (req, res, next) => {
     throw createAppError("Authentication required", 401);
   }
 
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw createAppError("JWT_SECRET is not configured", 500);
-  }
-
   try {
-    const decoded = jwt.verify(token, secret);
+    const decoded = jwt.verify(token, env.JWT_SECRET);
     if (!isAuthPayload(decoded)) {
       throw createAppError("Invalid token payload", 401);
     }
