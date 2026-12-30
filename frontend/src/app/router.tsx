@@ -3,6 +3,7 @@ import { ProtectedRoute } from "../features/auth/components/ProtectedRoute";
 import { CoursesPage } from "../pages/CoursesPage";
 import { EnrollmentsPage } from "../pages/EnrollmentsPage";
 import { LoginPage } from "../pages/LoginPage";
+import { ReportsPage } from "../pages/ReportsPage";
 import { StudentsPage } from "../pages/StudentsPage";
 
 export const router = createBrowserRouter([
@@ -31,7 +32,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "/reports",
-        element: <div>Reports Page (Coming Soon)</div>,
+        element: <ReportsPage />,
       },
     ],
   },
