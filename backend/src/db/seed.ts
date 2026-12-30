@@ -1,9 +1,11 @@
 import "reflect-metadata";
+import argon2 from "argon2";
 import { connectDatabase, disconnectDatabase } from "./connect";
 import { AppDataSource } from "./data-source";
 import { CourseEntity } from "../entities/course.entity";
 import { EnrollmentEntity } from "../entities/enrollment.entity";
 import { StudentEntity } from "../entities/student.entity";
+import { UserEntity } from "../entities/user.entity";
 
 const seedStudents = ["Sara", "Ali", "Reza"];
 
@@ -18,12 +20,18 @@ const seedCourses = [
   },
 ];
 
+const seedAdminUser = {
+  email: "admin@example.com",
+  password: "AdminPassword123!",
+};
+
 async function runSeed(): Promise<void> {
   await connectDatabase();
 
   const studentRepo = AppDataSource.getRepository(StudentEntity);
   const courseRepo = AppDataSource.getRepository(CourseEntity);
   const enrollmentRepo = AppDataSource.getRepository(EnrollmentEntity);
+  const userRepo = AppDataSource.getRepository(UserEntity);
 
   const studentsByName = new Map<string, number>();
 
@@ -68,6 +76,17 @@ async function runSeed(): Promise<void> {
         enrollmentRepo.create({ studentId, courseId })
       );
     }
+  }
+
+  const existingUser = await userRepo.findOneBy({ email: seedAdminUser.email });
+  if (!existingUser) {
+    const passwordHash = await argon2.hash(seedAdminUser.password);
+    await userRepo.save(
+      userRepo.create({
+        email: seedAdminUser.email,
+        passwordHash,
+      })
+    );
   }
 
   console.log("Seed completed successfully");

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { courseController } from "../controllers/course.controller";
+import { requireAuth } from "../middlewares/auth.middleware";
 import { validate } from "../middlewares/validate.middleware";
 import {
   courseIdParamSchema,
@@ -18,6 +19,7 @@ courseRouter.get(
 
 courseRouter.post(
   "/",
+  requireAuth,
   validate(createCourseSchema, "body"),
   courseController.createCourse
 );
