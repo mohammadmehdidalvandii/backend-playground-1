@@ -3,14 +3,14 @@ import { Navbar } from "../../../shared/components/Navbar";
 
 export function ProtectedRoute() {
   const navigate = useNavigate();
-  const token = localStorage.getItem("token");   
+  const token = localStorage.getItem("accessToken");   
 
   if (!token) {
     return <Navigate to="/login" replace />;
   }
 
   function handleLogout() {
-    localStorage.removeItem("token"); 
+    localStorage.removeItem("accessToken"); 
     navigate("/login", { replace: true });
   }
 
