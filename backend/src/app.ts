@@ -1,5 +1,7 @@
+import cors from "cors";
 import express from "express";
 import morgan from "morgan";
+import { env } from "./config/env";
 import { requireAuth } from "./middlewares/auth.middleware";
 import { errorHandler } from "./middlewares/error.middleware";
 import { notFoundHandler } from "./middlewares/not-found.middleware";
@@ -12,6 +14,13 @@ import type { ExpressHandler } from "./types/http.types";
 
 export const app = express();
 
+app.use(
+  cors({
+    origin: env.CORS_ORIGIN,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 app.use(morgan("dev"));
 app.use(express.json());
 
