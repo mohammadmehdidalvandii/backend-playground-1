@@ -28,15 +28,21 @@ const healthHandler: ExpressHandler = (_req, res) => {
   res.status(200).json({ status: "ok" });
 };
 
-// Public routes
+// Public health check (outside /api for Docker/infra checks)
 app.get("/health", healthHandler);
-app.use("/auth", authRouter);
-app.use("/courses", courseRouter);
 
-// Protected routes
-app.use("/students", requireAuth, studentRouter);
-app.use("/enrollments", requireAuth, enrollmentRouter);
-app.use("/reports", requireAuth, reportRouter);
+const apiRouter = express.Router();
+
+// Public API routes
+apiRouter.use("/auth", authRouter);
+apiRouter.use("/courses", courseRouter);
+
+// Protected API routes
+apiRouter.use("/students", requireAuth, studentRouter);
+apiRouter.use("/enrollments", requireAuth, enrollmentRouter);
+apiRouter.use("/reports", requireAuth, reportRouter);
+
+app.use("/api", apiRouter);
 
 // Must be registered after all routes
 app.use(notFoundHandler);
