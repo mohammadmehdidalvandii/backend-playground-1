@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { ProtectedRoute } from "../features/auth/components/ProtectedRoute";
 import { CoursesPage } from "../pages/CoursesPage";
 import { LoginPage } from "../pages/LoginPage";
+import { StudentsPage } from "../pages/StudentsPage";
 
 export const router = createBrowserRouter([
   {
@@ -21,7 +22,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: "/students",
-        element: <div>Students Page (Coming Soon)</div>,
+        element: <StudentsPage />,
       },
       {
         path: "/enrollments",
