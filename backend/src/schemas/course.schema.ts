@@ -6,6 +6,11 @@ export const createCourseSchema = z.object({
     .trim()
     .min(2, "Title must be at least 2 characters long")
     .max(150, "Title must be at most 150 characters long"),
+  description: z
+    .string({ message: "Description must be a string" })
+    .trim()
+    .max(500, "Description must be at most 500 characters long")
+    .optional(),
 });
 
 export const courseIdParamSchema = z.object({

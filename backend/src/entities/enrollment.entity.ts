@@ -1,35 +1,42 @@
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-  Unique,
-} from "typeorm";
-import { CourseEntity } from "./course.entity";
-import { StudentEntity } from "./student.entity";
+import { EntitySchema } from "typeorm";
+import type { Enrollment } from "../types/enrollment.types";
 
-@Entity({ name: "enrollments" })
-@Unique("uq_student_course", ["studentId", "courseId"])
-export class EnrollmentEntity {
-  @PrimaryGeneratedColumn()
-  id!: number;
-
-  @Column({ name: "student_id", type: "int" })
-  studentId!: number;
-
-  @Column({ name: "course_id", type: "int" })
-  courseId!: number;
-
-  @ManyToOne(() => StudentEntity, (student) => student.enrollments, {
-    onDelete: "RESTRICT",
-  })
-  @JoinColumn({ name: "student_id" })
-  student!: StudentEntity;
-
-  @ManyToOne(() => CourseEntity, (course) => course.enrollments, {
-    onDelete: "RESTRICT",
-  })
-  @JoinColumn({ name: "course_id" })
-  course!: CourseEntity;
-}
+export const EnrollmentEntity = new EntitySchema<Enrollment>({
+  name: "Enrollment",
+  tableName: "enrollments",
+  columns: {
+    id: {
+      type: "int",
+      primary: true,
+      generated: "increment",
+    },
+    studentId: {
+      name: "student_id",
+      type: "int",
+    },
+    courseId: {
+      name: "course_id",
+      type: "int",
+    },
+  },
+  uniques: [
+    {
+      name: "uq_student_course",
+      columns: ["studentId", "courseId"],
+    },
+  ],
+  relations: {
+    student: {
+      type: "many-to-one",
+      target: "Student",
+      joinColumn: { name: "student_id" },
+      onDelete: "RESTRICT",
+    },
+    course: {
+      type: "many-to-one",
+      target: "Course",
+      joinColumn: { name: "course_id" },
+      onDelete: "RESTRICT",
+    },
+  },
+});

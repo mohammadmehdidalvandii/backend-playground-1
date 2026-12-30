@@ -16,7 +16,10 @@ export const courseRepository = {
 
   async create(input: CreateCourseInput): Promise<Course> {
     const repo = getRepo();
-    const course = repo.create({ title: input.title });
+    const course = repo.create({
+      title: input.title,
+      description: input.description ?? null,
+    });
     return repo.save(course);
   },
 };

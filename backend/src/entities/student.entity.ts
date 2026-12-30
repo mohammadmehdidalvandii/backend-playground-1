@@ -1,14 +1,18 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
-import { EnrollmentEntity } from "./enrollment.entity";
+import { EntitySchema } from "typeorm";
+import type { Student } from "../types/student.types";
 
-@Entity({ name: "students" })
-export class StudentEntity {
-  @PrimaryGeneratedColumn()
-  id!: number;
-
-  @Column({ type: "varchar", length: 100 })
-  name!: string;
-
-  @OneToMany(() => EnrollmentEntity, (enrollment) => enrollment.student)
-  enrollments!: EnrollmentEntity[];
-}
+export const StudentEntity = new EntitySchema<Student>({
+  name: "Student",
+  tableName: "students",
+  columns: {
+    id: {
+      type: "int",
+      primary: true,
+      generated: "increment",
+    },
+    name: {
+      type: "varchar",
+      length: 100,
+    },
+  },
+});
