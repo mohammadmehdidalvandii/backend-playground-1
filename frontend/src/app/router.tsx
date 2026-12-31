@@ -5,6 +5,7 @@ import { EnrollmentsPage } from "../pages/EnrollmentsPage";
 import { LoginPage } from "../pages/LoginPage";
 import { ReportsPage } from "../pages/ReportsPage";
 import { StudentsPage } from "../pages/StudentsPage";
+import { AppLayout } from "../shared/components/AppLayout";
 
 export const router = createBrowserRouter([
   {
@@ -16,23 +17,28 @@ export const router = createBrowserRouter([
     element: <LoginPage />,
   },
   {
-    path: "/courses",
-    element: <CoursesPage />,
-  },
-  {
-    element: <ProtectedRoute />,
+    element: <AppLayout />,
     children: [
       {
-        path: "/students",
-        element: <StudentsPage />,
+        path: "/courses",
+        element: <CoursesPage />,
       },
       {
-        path: "/enrollments",
-        element: <EnrollmentsPage />,
-      },
-      {
-        path: "/reports",
-        element: <ReportsPage />,
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: "/students",
+            element: <StudentsPage />,
+          },
+          {
+            path: "/enrollments",
+            element: <EnrollmentsPage />,
+          },
+          {
+            path: "/reports",
+            element: <ReportsPage />,
+          },
+        ],
       },
     ],
   },
