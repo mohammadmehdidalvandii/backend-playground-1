@@ -8,6 +8,12 @@ const getEnrollmentReport: ExpressHandler = async (_req, res) => {
   res.status(200).json({ data: rows });
 };
 
+const getReportsSummary: ExpressHandler = async (_req, res) => {
+  const summary = await reportService.getReportsSummary();
+  res.status(200).json({ data: summary });
+};
+
 export const reportController = {
   getEnrollmentReport,
+  getReportsSummary,
 };

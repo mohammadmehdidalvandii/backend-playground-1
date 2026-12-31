@@ -6,34 +6,34 @@ import type {
 } from "../schemas/student.schema";
 import type { ExpressHandler } from "../types/http.types";
 
-const listStudents: ExpressHandler = (_req, res) => {
+const listStudents: ExpressHandler = async (_req, res) => {
   const query = res.locals.query as ListStudentsQuery;
-  const students = studentService.getAllStudents(query);
+  const students = await studentService.getAllStudents(query);
   res.status(200).json({ data: students });
 };
 
-const getStudentById: ExpressHandler = (req, res) => {
+const getStudentById: ExpressHandler = async (req, res) => {
   const studentId = Number(req.params.studentId);
-  const student = studentService.getStudentById(studentId);
+  const student = await studentService.getStudentById(studentId);
   res.status(200).json({ data: student });
 };
 
-const createStudent: ExpressHandler = (req, res) => {
+const createStudent: ExpressHandler = async (req, res) => {
   const input = req.body as CreateStudentInput;
-  const student = studentService.createStudent(input);
+  const student = await studentService.createStudent(input);
   res.status(201).json({ data: student });
 };
 
-const updateStudent: ExpressHandler = (req, res) => {
+const updateStudent: ExpressHandler = async (req, res) => {
   const studentId = Number(req.params.studentId);
   const input = req.body as UpdateStudentInput;
-  const student = studentService.updateStudent(studentId, input);
+  const student = await studentService.updateStudent(studentId, input);
   res.status(200).json({ data: student });
 };
 
-const deleteStudent: ExpressHandler = (req, res) => {
+const deleteStudent: ExpressHandler = async (req, res) => {
   const studentId = Number(req.params.studentId);
-  studentService.deleteStudent(studentId);
+  await studentService.deleteStudent(studentId);
   res.status(204).send();
 };
 

@@ -10,3 +10,5 @@ reportRouter.get(
   validate(enrollmentReportQuerySchema, "query"),
   reportController.getEnrollmentReport
 );
+
+reportRouter.get("/summary", reportController.getReportsSummary);
